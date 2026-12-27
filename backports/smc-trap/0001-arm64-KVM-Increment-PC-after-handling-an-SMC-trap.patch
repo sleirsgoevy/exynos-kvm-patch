@@ -1,0 +1,25 @@
+From f5115e8869e1dfafac0e414b4f1664f3a84a4683 Mon Sep 17 00:00:00 2001
+From: Marc Zyngier <marc.zyngier@arm.com>
+Date: Tue, 6 Feb 2018 17:56:07 +0000
+Subject: [PATCH] arm64: KVM: Increment PC after handling an SMC trap
+
+Backport of upstream "arm64: KVM: Increment PC after handling an SMC trap".
+Upstream commit: f5115e8869e1dfafac0e414b4f1664f3a84a4683
+Upstream author: Marc Zyngier <marc.zyngier@arm.com>
+
+Adapted for the Exynos 7880 kernel by the Exynos 7880 KVM project contributors.
+
+---
+ arch/arm64/kvm/handle_exit.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm64/kvm/handle_exit.c b/arch/arm64/kvm/handle_exit.c
+--- a/arch/arm64/kvm/handle_exit.c
++++ b/arch/arm64/kvm/handle_exit.c
+@@ -50,4 +50,6 @@ static int handle_smc(struct kvm_vcpu *vcpu, struct kvm_run *run)
+ {
+ 	*vcpu_reg(vcpu, 0) = ~0UL;
++	/* Unlike HVC, an SMC trap's preferred return address is the SMC itself. */
++	kvm_skip_instr(vcpu, kvm_vcpu_trap_il_is32bit(vcpu));
+ 	return 1;
+ }
